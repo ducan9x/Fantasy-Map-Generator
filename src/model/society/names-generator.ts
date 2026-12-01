@@ -1,3 +1,4 @@
+import { cultivationName } from "@/data/cultivation-names";
 import { getDefaultNameBases, type NameBase } from "@/data/name-bases";
 import { last } from "@/utils/array-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -155,6 +156,7 @@ class NamesGenerator {
 
   // generate name for culture
   getCulture(culture: number, min?: number, max?: number, dupl?: string): string {
+    if (options.map.cultivation) return cultivationName();
     if (culture === undefined) {
       log.error("Please define a culture");
       return "ERROR";
@@ -165,6 +167,7 @@ class NamesGenerator {
 
   // generate short name for culture
   getCultureShort(culture: number): string {
+    if (options.map.cultivation) return cultivationName();
     if (culture === undefined) {
       log.error("Please define a culture");
       return "ERROR";
@@ -198,6 +201,7 @@ class NamesGenerator {
 
   // generate state name based on capital or random name and culture-specific suffix
   getState(name: string, culture: number, base?: number): string {
+    if (options.map.cultivation) return name;
     if (name === undefined) {
       log.error("Please define a base name");
       return "ERROR";

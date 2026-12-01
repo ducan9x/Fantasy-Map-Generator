@@ -1,5 +1,7 @@
 import { type D3ZoomEvent, interpolateZoom, select, type ZoomView, zoom, zoomIdentity, zoomTransform } from "d3";
+import { getKmInDistanceUnit } from "@/model/units";
 import { Layers } from "@/renderers/layers";
+import { cultivationView } from "@/renderers/viewport/cultivation-view";
 import {
   regimentScale,
   setViewportTransform,
@@ -53,6 +55,13 @@ function onZoom(event: D3ZoomEvent<SVGSVGElement, unknown>): void {
 }
 
 /** Per-frame view tracking. Keep this cheap */
+function syncCultivationView(): void {
+  const view = cultivationView(viewport.scale);
+  if (view) {
+    if (document.body.dataset.cultivationView !== view) document.body.dataset.cultivationView = view;
+  } else if (document.body.dataset.cultivationView) delete document.body.dataset.cultivationView;
+}
+
 function handleZoomPerFrame(): void {
   const didScaleChange = pendingScaleChange;
   const didPositionChange = pendingPositionChange;
@@ -67,6 +76,7 @@ function handleZoomPerFrame(): void {
   updateFeatureMaskBounds();
 
   if (didScaleChange) {
+    syncCultivationView();
     Layers.draw("scaleBar");
     applyControlsScale();
     if (options.app.performance.viewportRedraw === "continuous") applyZoomSizes();
@@ -76,7 +86,7 @@ function handleZoomPerFrame(): void {
 
   for (const listener of viewportListeners) listener();
   redrawTracedImage();
-  if (options.app.performance.viewportRedraw === "continuous") ViewportLayers.schedule();
+  if (options.app.performance.viewportRedraw === "continuous") ViewportLayers.schedule(didScaleChange);
 }
 
 /** Rewrite map content once zoom gesture settles */
@@ -154,6 +164,7 @@ function applyControlsScale(): void {
 }
 
 export function invokeActiveZooming(): void {
+  syncCultivationView();
   updateFeatureMaskBounds();
   applyZoomSizes();
   ViewportLayers.renderNow();
@@ -232,7 +243,13 @@ export function changeMapZoom(factor: number): void {
 }
 
 export function setZoomExtent(min: number, max: number): void {
-  zoomBehavior.scaleExtent([min, max]);
+  let limit = max;
+  if (options.map.cultivation) {
+    const kmPerUnit = getKmInDistanceUnit();
+    const kmAtScaleOne = 100 * styles.scaleBar.options.barSize * options.map.units.distance.scale * kmPerUnit;
+    limit = Math.min(max, 8, kmPerUnit ? kmAtScaleOne / (200 * 1.609344) : Infinity);
+  }
+  zoomBehavior.scaleExtent([min, Math.max(min, limit)]);
 }
 
 /**

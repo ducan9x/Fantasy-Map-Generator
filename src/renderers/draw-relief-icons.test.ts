@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from "vitest";
 import { Styles } from "@/model/styles/styles";
-import { setViewportSize } from "@/renderers/viewport/viewport";
+import { setViewportSize, setViewportTransform } from "@/renderers/viewport/viewport";
+import { ViewportLayers } from "@/renderers/viewport/viewport-renderer";
 import { drawRelief } from "./draw-relief-icons";
 
 vi.mock("@/renderers/layers", () => ({ Layers: { isOn: () => true, draw: vi.fn() } }));
@@ -87,4 +88,64 @@ test("relief stroke color is a group attribute shared by mixed sets without repl
       expect(use.hasAttribute("stroke")).toBe(false);
     }
   }
+});
+
+test("zoom reuses relief nodes, settles to stable detail and exports the full scene", async () => {
+  styles.relief.options.set = "inkwash";
+  const originalPreset = options.map.style.preset;
+  options.map.style.preset = "default";
+  pack.relief = Array.from({ length: 80 }, (_, i) => ({ type: "conifer", x: i, y: 20, s: 4 }));
+  setViewportTransform(2, 0, 0);
+  try {
+    await drawRelief();
+    ViewportLayers.renderNow();
+    const terrain = document.querySelector("#terrain")!;
+    const first = terrain.firstChild;
+    setViewportTransform(0.5, 0, 0);
+    ViewportLayers.schedule(true);
+    await new Promise(requestAnimationFrame);
+    expect(terrain.firstChild).toBe(first);
+    ViewportLayers.renderNow();
+    expect(terrain.childElementCount).toBeGreaterThan(0);
+    expect(terrain.childElementCount).toBeLessThan(80);
+    const overview = terrain.innerHTML;
+    ViewportLayers.renderNow();
+    expect(terrain.innerHTML).toBe(overview);
+    const clone = document.querySelector("#map")!.cloneNode(true) as SVGSVGElement;
+    ViewportLayers.renderTo(clone);
+    expect(clone.querySelectorAll("#terrain use")).toHaveLength(80);
+    setViewportTransform(2, 0, 0);
+    ViewportLayers.renderNow();
+    expect(terrain.childElementCount).toBe(80);
+  } finally {
+    options.map.style.preset = originalPreset;
+    setViewportTransform(1, 0, 0);
+  }
+});
+
+test("Mac Hoang keeps trees, individual peaks and ridges while omitting decorative hills", async () => {
+  styles.relief.options.set = "inkwash";
+  pack.relief = [10, 12, 75].map(x => ({ type: "mount", x, y: 20, s: 12 }));
+  pack.relief.push({ type: "hill", x: 40, y: 30, s: 30 }, { type: "conifer", x: 50, y: 40, s: 15 });
+  await drawRelief();
+  expect(document.querySelectorAll("#terrain [data-bearing]")).toHaveLength(1);
+  const shadows = document.querySelectorAll("#terrain [data-bearing] path:nth-of-type(2)");
+  expect(shadows).toHaveLength(3);
+  for (const shadow of shadows) expect(shadow.getAttribute("stroke")).toBe("none");
+  expect(Array.from(document.querySelectorAll("#terrain use"), node => node.getAttribute("data-id"))).toEqual([
+    "2",
+    "4"
+  ]);
+});
+
+test.each([
+  [8, 0, 0],
+  [0, 8, 90],
+  [6, 6, 45],
+  [-6, 6, -45]
+])("ridge follows peak displacement (%i, %i)", async (dx, dy, degrees) => {
+  styles.relief.options.set = "inkwash";
+  pack.relief = [0, 1].map(i => ({ type: "mount", x: 20 + i * dx, y: 20 + i * dy, s: 12 }));
+  await drawRelief();
+  expect(document.querySelector("#terrain [data-bearing]")?.getAttribute("data-bearing")).toBe(String(degrees));
 });

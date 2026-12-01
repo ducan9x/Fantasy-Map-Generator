@@ -1,6 +1,7 @@
 import Alea from "alea";
 import { type CurveFactory, curveCatmullRom, line } from "d3";
 import Delaunator from "delaunator";
+import { cultivationName } from "@/data/cultivation-names";
 import type { Label } from "@/model/annotations/labels-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import type { Point } from "@/model/graph/voronoi";
@@ -1007,6 +1008,10 @@ class RoutesModule {
 
   generateName({ group, points }: { group: string; points: number[][] }): string | undefined {
     if (points.length < 4) return undefined;
+    if (options.map.cultivation) {
+      const suffix = group === "searoutes" ? "Hải Lộ" : group === "trails" ? "Sơn Đạo" : "Cổ Đạo";
+      return `${cultivationName()} ${suffix}`;
+    }
 
     function getBurgName() {
       const priority = [points.at(-1), points.at(0), points.slice(1, -1).reverse()];

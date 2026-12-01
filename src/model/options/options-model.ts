@@ -84,7 +84,7 @@ class OptionsModel {
           money: { unit: "uncia" },
           population: { scale: 1000, urbanization: { rate: 1, density: 10 } }
         },
-        style: { preset: "default" },
+        style: { preset: "macHoang" },
         burgs: { groups: Burgs.getDefaultGroups() },
         labels: { groups: Labels.getDefaultGroups() },
         military: { units: getDefaultMilitaryUnits() },
@@ -96,11 +96,11 @@ class OptionsModel {
         relief: { rules: Relief.getDefaultRules() }
       },
       generation: {
-        graph: { width: 1280, height: 800, density: DEFAULT_DENSITY, sampling: "square", jitter: DEFAULT_JITTER },
+        graph: { width: 2240, height: 1260, density: DEFAULT_DENSITY, sampling: "square", jitter: DEFAULT_JITTER },
         geography: { mapSize: null, latitude: null, longitude: null },
         template: "",
         resolveDepressionsSteps: 250,
-        lakeElevationLimit: 20,
+        lakeElevationLimit: 14,
         cultures: { limit: 12, set: "world", sizeVariety: 4, growthRate: 1 },
         states: { limit: 18, sizeVariety: 4, growthRate: 1 },
         provinces: { ratio: 20 },
@@ -117,7 +117,7 @@ class OptionsModel {
         onLoad: "random",
         debug: [],
         language: "",
-        zoomExtent: { min: 1, max: 20 },
+        zoomExtent: { min: 1, max: 8 },
         viewport: null,
         autosave: { interval: 15, remind: true },
         ui: {
@@ -216,7 +216,10 @@ class OptionsModel {
     options = parseSections<OptionsData>(optionsSchema, this.getDefaultOptions(), source, "Options.restore");
     delete options.map.viewOnly; // kept by earlier versions
     this.repairSets();
-    this.setGraphSize(Pins.valueOr("mapWidth", window.innerWidth), Pins.valueOr("mapHeight", window.innerHeight));
+    this.setGraphSize(
+      Pins.valueOr("mapWidth", Math.max(2240, window.innerWidth)),
+      Pins.valueOr("mapHeight", Math.max(1260, window.innerHeight))
+    );
     log.setDebug(options.app.debug);
     this.persist();
   }
@@ -274,6 +277,8 @@ class OptionsModel {
     const previous = options.map;
     const map = this.getDefaultOptions().map;
     map.seed = previous.seed;
+    map.cultivation = true;
+    map.cultivationNames = true;
     map.style = previous.style;
     map.burgs.groups = previous.burgs.groups;
     map.labels.groups = previous.labels.groups;

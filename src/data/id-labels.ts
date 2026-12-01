@@ -130,6 +130,7 @@ export const HEIGHTMAP_SCHEME_LABELS: Record<string, string> = {
 export const STYLE_PRESET_LABELS: Record<string, string> = {
   default: t("Default"),
   ink: t("Ink"),
+  macHoang: "Mặc Hoang",
   ancient: t("Ancient"),
   cinderwood: t("Cinderwood"),
   clean: t("Clean"),

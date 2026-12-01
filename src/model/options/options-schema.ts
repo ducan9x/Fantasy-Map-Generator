@@ -262,6 +262,8 @@ const battle = z.strictObject({
 });
 
 export const mapSchema = z.strictObject({
+  cultivation: z.boolean().optional(),
+  cultivationNames: z.boolean().optional(),
   seed: z.string(),
   graph: z.strictObject({ width: positive, height: positive, points: positive, sampling, jitter }),
   geography,

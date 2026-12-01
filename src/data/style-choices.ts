@@ -17,8 +17,9 @@ export const HACHURE_MODES = { off: t("Off"), overlay: t("Over colors"), only: t
 
 export const LAKE_EMBELLISHMENTS = { none: t("None"), ripples: t("Ripples"), lines: t("Straight strokes") };
 
-export const RELIEF_SETS = ["simple", "colored", "gray", "illustrated", "stickers"] as const;
+export const RELIEF_SETS = ["simple", "colored", "gray", "illustrated", "stickers", "inkwash"] as const;
 export const RELIEF_SET_LABELS: Record<(typeof RELIEF_SETS)[number], string> = {
+  inkwash: "Mặc Hoang",
   simple: t("Simple"),
   colored: t("Colored"),
   gray: t("Gray"),

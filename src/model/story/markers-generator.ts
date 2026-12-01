@@ -150,16 +150,18 @@ class MarkersModule {
   // built on first use, never in the constructor: the module is instantiated at import time,
   // before model/options/options-model.ts has filled in the options it reads
   private configuration?: MarkerConfig[];
+  private cultivation = false;
   private occupied: boolean[] = [];
   private tradeIndex?: TradeIndex;
   private tradeSource: unknown = null; // the deals the index sums: each economy run replaces them
 
   private get config(): MarkerConfig[] {
-    this.configuration ??= this.getDefaultConfig();
-    return this.configuration;
+    if (!this.configuration || this.cultivation !== Boolean(options.map.cultivation)) this.resetConfig();
+    return this.configuration!;
   }
 
   private set config(value: MarkerConfig[]) {
+    this.cultivation = Boolean(options.map.cultivation);
     this.configuration = value;
   }
 
@@ -306,7 +308,70 @@ class MarkersModule {
     marker.note = "Current location of the adventuring party.";
   }
 
+  private cultivationConfig(): MarkerConfig[] {
+    const sites = [
+      {
+        type: "Bí cảnh",
+        icon: "◇",
+        suffix: "Bí Cảnh",
+        each: 168,
+        match: (i: number) => pack.cells.h[i] >= 38 && !pack.cells.burg[i],
+        note: "Một khe nứt dẫn vào tiểu thế giới. Trận văn bên cửa ghi lại đường hồi quy."
+      },
+      {
+        type: "Tông môn",
+        icon: "門",
+        suffix: "Tông",
+        each: 22,
+        match: (i: number) => Boolean(pack.cells.burg[i]),
+        note: "Sơn môn mở cửa thu đồ. Khách tu có thể tìm truyền thừa và nhận ủy thác."
+      },
+      {
+        type: "Linh mạch",
+        icon: "◆",
+        suffix: "Linh Mạch",
+        each: 114,
+        match: (i: number) => pack.cells.h[i] >= 48,
+        note: "Linh thạch kết tinh dưới sườn núi. Khí tức đậm nhất ở những vết đá lộ thiên."
+      },
+      {
+        type: "Dược cốc",
+        icon: "✿",
+        suffix: "Dược Cốc",
+        each: 138,
+        match: (i: number) => [6, 7, 8, 9].includes(pack.cells.biome[i]),
+        note: "Dưới tán rừng mọc nhiều linh thảo. Dược sư thường vào cốc tìm nguyên liệu luyện đan."
+      },
+      {
+        type: "Linh tuyền",
+        icon: "≈",
+        suffix: "Linh Tuyền",
+        each: 72,
+        match: (i: number) => Boolean(pack.cells.r[i]),
+        note: "Mạch nước hòa cùng linh khí trước khi nhập sông. Ven suối có chỗ tĩnh tọa."
+      }
+    ];
+    const first = ["Thanh", "Huyền", "Vân", "Thiên", "Bạch", "Ngọc", "Hàn", "Tử", "Kim", "Lạc"];
+    const last = ["Sương", "Khê", "Uyên", "Phong", "Hạc", "Hoa", "Long", "Trúc", "Hà", "Nguyệt"];
+    return sites.map(site => ({
+      type: site.type,
+      icon: Icons.glyph(site.icon),
+      pin: "circle",
+      fill: "#fafaf7",
+      stroke: "#373935",
+      min: 1,
+      each: site.each,
+      multiplier: 1,
+      list: () => Array.from(pack.cells.i).filter(i => pack.cells.h[i] >= 20 && !this.occupied[i] && site.match(i)),
+      add: marker => {
+        marker.name = `${ra(first)} ${ra(last)} ${site.suffix}`;
+        marker.note = site.note;
+        marker.tags = ["Tu tiên", site.type];
+      }
+    }));
+  }
   private getDefaultConfig(): MarkerConfig[] {
+    if (options.map.cultivation) return this.cultivationConfig();
     const isFantasy = options.map.cultures.set.includes("Fantasy");
 
     /*
@@ -717,7 +782,39 @@ class MarkersModule {
     this.config = this.getDefaultConfig();
   }
 
+  private generateGuardianSects() {
+    const type = "Đại tông môn";
+    const { cells, states } = pack;
+    const guarded = new Set(pack.markers.filter(m => m.type === type).map(m => cells.state[m.cell]));
+    const seats = new Map<number, number>();
+    for (const cell of cells.i) {
+      const id = cells.state[cell];
+      if (!id || !states[id] || states[id].removed || cells.h[cell] < 20 || guarded.has(id)) continue;
+      const seat = seats.get(id);
+      if (
+        seat === undefined ||
+        Number(!this.occupied[cell]) > Number(!this.occupied[seat]) ||
+        (!!this.occupied[cell] === !!this.occupied[seat] && cells.h[cell] > cells.h[seat])
+      )
+        seats.set(id, cell);
+    }
+    for (const [id, cell] of seats) {
+      const state = states[id];
+      const seatName = cells.h[cell] >= 50 ? "Sơn" : cells.r[cell] ? "Giang" : "Nguyên";
+      this.addMarker(
+        { type, icon: Icons.glyph("門"), pin: "circle", stroke: "#704936" },
+        {
+          cell,
+          name: `${state.name} ${seatName} Tông`,
+          note: `Đại tông môn trấn giữ ${state.fullName || state.name}. Chư phong phụng mệnh hộ quốc, bảo vệ linh mạch trong cương vực.`,
+          tags: ["Tu tiên", type]
+        }
+      );
+    }
+  }
+
   private generateTypes() {
+    if (options.map.cultivation) this.generateGuardianSects();
     this.config.forEach(
       ({ type, icon, dx, dy, px, size, pin, fill, stroke, min, each, multiplier, list, weight, add }) => {
         if (multiplier === 0) return;

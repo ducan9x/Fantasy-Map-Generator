@@ -32,6 +32,7 @@ beforeEach(() => {
 
   Object.assign(globalThis, {
     options: {
+      map: { cultivation: false },
       app: {
         mode: null,
         performance: {
@@ -68,6 +69,17 @@ describe("zoomTo", () => {
   beforeEach(() => {
     setZoomExtent(1, 20);
     setTranslateExtent(0, 0, 1000, 600);
+  });
+
+  it("stops zooming in at 400 miles and allows zooming back out", () => {
+    options.map.cultivation = true;
+    Object.assign(options.map, { units: { distance: { unit: "mi", scale: 12 } } });
+    const cap = (100 * styles.scaleBar.options.barSize * 12) / 400;
+    setZoomExtent(1, 20);
+    zoomTo(500, 300, 15, 0);
+    expect(viewport.scale).toBeCloseTo(cap);
+    setMapZoom(1);
+    expect(viewport.scale).toBe(1);
   });
 
   it("centres a point that has room on every side", () => {

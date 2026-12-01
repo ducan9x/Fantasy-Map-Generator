@@ -2479,3 +2479,21 @@ body.view-only #scaleBar {
   opacity: 0.5;
   cursor: default;
 }
+
+body[data-cultivation-view="country"] #viewbox > :not(#ocean, #landmass, #texture, #states, #regions, #coastline, #labels, #borders, #lakes),
+body[data-cultivation-view="country"] #labels > :not([data-label-type="state"]),
+body[data-cultivation-view="country"] #provinceBorders,
+body[data-cultivation-view="region"] #labels > :not([data-label-type="state"]),
+body[data-cultivation-view="region"] #routes,
+body[data-cultivation-view="region"] #provinceBorders,
+body[data-cultivation-view="local"] #labels > [data-label-type="state"] {
+  display: none;
+}
+
+body[data-cultivation-view] #labels text[data-crowded] {
+  visibility: hidden;
+}
+
+body[data-cultivation-view="country"] #cultivationTerrain {
+  display: none;
+}

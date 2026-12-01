@@ -1,3 +1,4 @@
+import { oldPlaceLabel } from "@/data/cultivation-names";
 import type { AddedLabel } from "@/model/annotations/added-labels";
 import type { Label, LabelType } from "@/model/annotations/labels-generator";
 import type { Route } from "@/model/economy/routes-generator";
@@ -54,7 +55,7 @@ function buildBurgLabel(burg: Burg): LabelData | undefined {
     ...burg.label,
     id: `burgLabel${burg.i}`,
     entityId: burg.i,
-    text: burg.label?.text ?? burg.name ?? "",
+    text: burg.label?.text ?? oldPlaceLabel(burg.name ?? "", "burg") ?? burg.name ?? "",
     type: "burg",
     group: burg.label?.group || burg.group || "burg",
     anchor: [burg.x, burg.y],
@@ -68,7 +69,7 @@ function buildProvinceLabel(province: Province): LabelData | undefined {
     ...province.label,
     id: `provinceLabel${province.i}`,
     entityId: province.i,
-    text: province.label?.text ?? province.name,
+    text: province.label?.text ?? oldPlaceLabel(province.name, "province", "Châu") ?? province.name,
     type: "province",
     group: province.label?.group || "province",
     anchor: province.pole || pack.cells.p[province.center],
@@ -86,7 +87,8 @@ function buildStateLabel(state: State, geometry: boolean): LabelData | undefined
   if (fits && !state.cells) return undefined;
   const fitted = fits && geometry ? fitStateLabel(state, group) : null;
 
-  const text = state.label?.text ?? fitted?.text ?? getStateName(state, group);
+  const text =
+    state.label?.text ?? oldPlaceLabel(state.name, "state", "Quốc") ?? fitted?.text ?? getStateName(state, group);
   if (!text) return undefined;
 
   return {
@@ -98,7 +100,9 @@ function buildStateLabel(state: State, geometry: boolean): LabelData | undefined
     text,
     fontSize: state.label?.fontSize ?? fitted?.fontSize,
     anchor: state.pole || pack.cells.p[state.center],
-    pathPoints: customPath ?? fitted?.pathPoints
+    pathPoints:
+      customPath ??
+      (options.map.cultivation && options.map.style?.preset === "macHoang" ? undefined : fitted?.pathPoints)
   };
 }
 
@@ -116,7 +120,11 @@ function buildRiverLabel(river: River, geometry: boolean): LabelData | undefined
     id: `riverLabel${river.i}`,
     entityId: river.i,
     type: "river",
-    text: river.label?.text ?? `${river.name} ${river.type}`,
+    text:
+      river.label?.text ??
+      (options.map.cultivation
+        ? `${oldPlaceLabel(river.name, "river") ?? river.name} Giang`
+        : `${river.name} ${river.type}`),
     group: river.label?.group || "river",
     anchor,
     pathPoints: customPath ?? defaultPath
@@ -132,7 +140,10 @@ function buildRouteLabel(route: Route, geometry: boolean): LabelData | undefined
     id: `routeLabel${route.i}`,
     entityId: route.i,
     type: "route",
-    text: route.label?.text ?? route.name,
+    text:
+      route.label?.text ??
+      oldPlaceLabel(route.name, "route", route.group === "searoutes" ? "Hải Lộ" : "Cổ Đạo") ??
+      route.name,
     group: route.label?.group || "route",
     anchor: getMiddlePoint(route.points),
     pathPoints: customPath ?? defaultPath

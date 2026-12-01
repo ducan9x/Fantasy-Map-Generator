@@ -141,7 +141,7 @@ class ProvinceModule {
         const c = stateBurgs[i].culture!;
         const nameByBurg = P(0.5);
         const name = nameByBurg ? stateBurgs[i].name! : Names.getState(Names.getCultureShort(c), c);
-        const formName = rw(form);
+        const formName = options.map.cultivation ? "Châu" : rw(form);
         form[formName] += 10;
         const fullName = `${name} ${formName}`;
         const color = getMixedColor(s.color!);
@@ -286,6 +286,7 @@ class ProvinceModule {
         })();
 
         const formName = (() => {
+          if (options.map.cultivation) return singleIsle ? "Đảo" : isleSubtype ? "Quần Đảo" : "Châu";
           if (singleIsle) return "Island";
           if (isleSubtype) return "Islands";
           if (colony) return "Colony";

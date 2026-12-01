@@ -4,6 +4,7 @@ import { Layers } from "@/renderers/layers";
 import { Scene, ViewportLayers, type ViewportRenderContext } from "@/renderers/viewport/viewport-renderer";
 import { log } from "@/utils/logger";
 import { findEl } from "@/utils/node-utils";
+import { scheduleCultivationLayout } from "./cultivation-layout";
 import { getLabelsData } from "./label-data";
 import { renderLabelGroups } from "./label-groups";
 import { createLabelElements } from "./label-markup";
@@ -45,6 +46,7 @@ export function redrawLabel(label: LabelData): void {
   scene.set(stored);
   indexLabel(stored);
   materializeLabel(stored, ViewportLayers.getContext());
+  scheduleCultivationLayout();
 }
 
 export function getSceneLabel(type: LabelType, id: number): LabelData | undefined {
@@ -87,6 +89,7 @@ function reconcileLabels(context: ViewportRenderContext): void {
   if (!labels || !textPaths) return;
 
   for (const group of options.map.labels.groups) reconcileGroup(labels, textPaths, group.name, context);
+  if (context.root === document && !context.scaling) scheduleCultivationLayout();
 }
 
 function reconcileGroup(labels: Element, textPaths: Element, groupName: string, context: ViewportRenderContext): void {

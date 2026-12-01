@@ -1115,6 +1115,7 @@ class StatesModule {
   }
 
   getFullName(state: State) {
+    if (options.map.cultivation) return `${state.name} Quốc`;
     // state forms requiring Adjective + Name, all other forms use scheme Form + Of + Name
     const adjForms = [
       "Empire",

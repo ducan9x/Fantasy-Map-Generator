@@ -8,6 +8,7 @@ interface ViewportLayerHandle {
 export interface ViewportRenderContext {
   bounds: ViewportBounds;
   root: ParentNode;
+  scaling?: boolean;
 }
 
 interface ViewportLayer {
@@ -95,11 +96,11 @@ export class ViewportRenderer {
     };
   }
 
-  schedule(): void {
+  schedule(scaling = false): void {
     if (!this.shouldReconcile()) return;
     const context = this.getLiveContext();
     this.materializedBounds = context.bounds;
-    this.scheduleContext(context);
+    this.scheduleContext({ ...context, scaling });
   }
 
   renderNow(): void {

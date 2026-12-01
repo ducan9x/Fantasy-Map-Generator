@@ -1,5 +1,6 @@
 import { Coastline } from "@/model/physical/coastline-generator";
 import type { Feature } from "@/model/physical/features-generator";
+import { drawCultivationTerrain } from "@/renderers/cultivation-terrain";
 import type { Layer } from "@/renderers/layers";
 import { log } from "@/utils/logger";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -36,6 +37,9 @@ export function drawLandmass(layer: Layer): void {
 
   layer.getEl().innerHTML = /* html */ `<rect x="0" y="0" width="${options.map.graph.width}" height="${options.map.graph.height}" />`;
 
+  if (options.map.cultivation && options.map.style.preset === "macHoang") {
+    layer.getEl().insertAdjacentHTML("beforeend", drawCultivationTerrain());
+  }
   log.timeEnd("drawLandmass");
 }
 

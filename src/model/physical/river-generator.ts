@@ -14,7 +14,7 @@ import { requireName, requireOneOf } from "@/utils/validation-utils";
 import { Features } from "./features-generator";
 import { Lakes } from "./lakes";
 
-export const MIN_FLUX_TO_FORM_RIVER = 30;
+export const minimumRiverFlux = () => (options.map.cultivation ? 24 : 30);
 export const MIN_NAVIGABLE_FLUX = 100;
 export const DEFAULT_RIVER_GROUP = "regular";
 
@@ -311,7 +311,7 @@ class RiverModule {
         //   .attr("stroke", "#333")
         //   .attr("stroke-width", 0.2);
 
-        if (cells.fl[i] < MIN_FLUX_TO_FORM_RIVER) {
+        if (cells.fl[i] < minimumRiverFlux()) {
           // flux is too small to operate as a river
           if (h[min] >= 20) cells.fl[min] += cells.fl[i];
           continue;

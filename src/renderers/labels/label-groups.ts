@@ -17,6 +17,7 @@ export function renderLabelGroups(root: ParentNode = document): void {
 function renderLabelGroup(labels: SVGGElement, groupOptions: LabelGroup): SVGGElement {
   const group = labels.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "g");
   group.dataset.group = groupOptions.name;
+  group.dataset.labelType = groupOptions.type;
 
   writeGroupStyle(group, getGroupStyle(groupOptions));
 

@@ -36,6 +36,14 @@ export class MarketsModule {
     }
   }
 
+  clear(): void {
+    this.releasePlazas();
+    pack.markets = [];
+    pack.deals = [];
+    pack.cells.market = new Uint16Array(pack.cells.i.length);
+    this.sync();
+  }
+
   generate(regenerate: boolean = false): Market[] {
     if (!regenerate) Math.random = Alea(options.map.seed);
     const scored = this.scoreBurgs();

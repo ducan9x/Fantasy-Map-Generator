@@ -2,7 +2,7 @@
 
 import { Grid } from "@/model/graph/grid-generator";
 import { Precipitation } from "@/model/physical/precipitation-generator";
-import { MIN_FLUX_TO_FORM_RIVER } from "@/model/physical/river-generator";
+import { minimumRiverFlux } from "@/model/physical/river-generator";
 import { Temperature } from "@/model/physical/temperature-generator";
 import { FlatQueue } from "@/utils/flat-queue";
 import { SEA_LEVEL } from "@/utils/height-utils";
@@ -36,7 +36,7 @@ export function drawDrainage(lakesForm: boolean): void {
   const basins: string[] = [];
   // a class per factor of 4 around the river threshold: [MIN/4, MIN) is the last gray one, [MIN, 4MIN) the first blue
   const fluxClass = (i: number): number => {
-    const cls = Math.floor(Math.log2(flux[i] / MIN_FLUX_TO_FORM_RIVER) / 2) + RIVER_CLASS;
+    const cls = Math.floor(Math.log2(flux[i] / minimumRiverFlux()) / 2) + RIVER_CLASS;
     return minmax(cls, 0, river[i] ? ARROW_CLASSES.length - 1 : RIVER_CLASS - 1);
   };
   const basinOpacity = (depth: number): number => rn(Math.min(0.5 + depth / 30, 1), 2);
@@ -160,7 +160,7 @@ function computeDrainage(cells: DrainageCells, prec: ArrayLike<number>): Drainag
   // the generator drops rivers of a single land cell: a river needs a land outlet or a river flowing in
   const river = new Uint8Array(n);
   for (const i of land) {
-    if (flux[i] < MIN_FLUX_TO_FORM_RIVER || target[i] === -1) continue;
+    if (flux[i] < minimumRiverFlux() || target[i] === -1) continue;
     if (h[target[i]] >= SEA_LEVEL) river[i] = 1;
     river[target[i]] = 1;
   }

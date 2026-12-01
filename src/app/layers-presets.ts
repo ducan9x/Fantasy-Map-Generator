@@ -8,6 +8,7 @@ import { log } from "@/utils/logger";
 import { ensureEl } from "@/utils/node-utils";
 
 const DEFAULT_PRESETS: Record<string, LayerId[]> = {
+  macHoang: ["texture", "states", "labels", "borders", "relief", "lakes", "rivers", "markers", "routes", "scaleBar"],
   political: ["borders", "burgIcons", "ice", "labels", "lakes", "rivers", "routes", "scaleBar", "states", "vignette"],
   cultural: ["borders", "burgIcons", "cultures", "labels", "lakes", "rivers", "routes", "scaleBar", "vignette"],
   religions: ["borders", "burgIcons", "labels", "lakes", "religions", "rivers", "routes", "scaleBar", "vignette"],

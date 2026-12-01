@@ -143,3 +143,26 @@ test("viewport rendering does not repopulate a disabled layer", () => {
   drawMarkers();
   expect(document.getElementById("marker1")).not.toBeNull();
 });
+
+test("cultivation maps reveal sects before minor sites relative to the fitted zoom", () => {
+  vi.stubGlobal("options", {
+    ...options,
+    map: { ...options.map, cultivation: true, style: { preset: "macHoang" } },
+    app: { ...options.app, mode: null, zoomExtent: { min: 0.5, max: 20 } }
+  });
+  try {
+    pack.markers = [{ ...marker(1, 10, 10), type: "Tông môn" }, marker(2, 20, 10)];
+    for (const [scale, count] of [
+      [0.5, 0],
+      [1, 1],
+      [2, 2],
+      [0.5, 0]
+    ]) {
+      setViewportTransform(scale, 0, 0);
+      drawMarkers();
+      expect(document.querySelectorAll("#markers > svg")).toHaveLength(count);
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

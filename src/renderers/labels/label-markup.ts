@@ -30,6 +30,7 @@ export function createLabelElements(label: LabelData, document: Document) {
   }
 
   const [x, y] = label.anchor;
+  if (label.type === "state") text.setAttribute("text-anchor", "middle");
   text.dataset.labelShape = "point";
   text.setAttribute("x", String(x));
   text.setAttribute("y", String(y));

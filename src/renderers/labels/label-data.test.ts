@@ -131,3 +131,20 @@ describe("labels index", () => {
     expect(fitStateLabel).toHaveBeenCalledTimes(1);
   });
 });
+
+it("gives legacy cultivation settlements stable map names and respects explicit labels", () => {
+  stubPack([]);
+  vi.stubGlobal("options", { ...options, map: { ...options.map, cultivation: true, cultivationNames: false } });
+  try {
+    pack.burgs = [
+      { i: 1, x: 0, y: 0, name: "Chaulmonaneth" },
+      { i: 2, x: 1, y: 1, name: "Szolon", label: { text: "Tử Vân Thành" } }
+    ] as typeof pack.burgs;
+    const names = getLabelsData().map(label => label.text);
+    expect(names[0]).toMatch(/^\p{L}+ \p{L}+$/u);
+    expect(names[1]).toBe("Tử Vân Thành");
+    expect(getLabelsIndex().map(label => label.text)).toEqual(names);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

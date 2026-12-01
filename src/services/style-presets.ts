@@ -11,6 +11,7 @@ import { isValidJSON } from "@/utils/string-utils";
 
 export const SYSTEM_PRESETS = [
   "default",
+  "macHoang",
   "ink",
   "ancient",
   "cinderwood",

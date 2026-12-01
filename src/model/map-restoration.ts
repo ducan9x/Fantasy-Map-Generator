@@ -1013,6 +1013,11 @@ class MapRestorationModule {
 
   /** market anchors are kept, everything cell-bound in the economy is rebuilt */
   private restoreEconomy(parent: PackedGraph) {
+    if (options.map.cultivation && !parent.markets?.length) {
+      Markets.clear();
+      Production.clear();
+      return;
+    }
     pack.markets = (parent.markets ?? []).filter(market => {
       const burg = pack.burgs[market.centerBurgId];
       return Boolean(burg?.i && !burg.removed);
